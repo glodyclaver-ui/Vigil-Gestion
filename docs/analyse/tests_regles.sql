@@ -1,0 +1,27 @@
+-- Tests des règles de gestion. Les tests 2, 4 et 7 sont des opérations normales et passent ;
+-- tous les autres doivent être refusés par la base. Lancer après schema.sql : mysql --force < tests_regles.sql
+USE vigil_gestion;
+INSERT INTO departement(nom_dept,centre_cout,ou_ldap) VALUES ('Comptabilite','CC10','OU=Comptabilite,DC=vigil,DC=local');
+INSERT INTO utilisateur(matricule,nom,prenom,poste,id_dept,date_entree) VALUES ('RH-1','Bernard','Sophie','RH',1,'2020-01-01'),('M-1','Dubois','Claire','Manager',1,'2019-01-01'),('N-1','Martin','Lucas','Comptable',1,'2027-01-05');
+INSERT INTO groupe_annuaire(dn_groupe,libelle,interdit) VALUES ('CN=Domain Admins','Domain Admins',TRUE),('CN=GG_Compta','Compta',FALSE);
+INSERT INTO profil_metier(libelle_poste,id_dept) VALUES ('Comptable',1);
+SELECT '1 groupe interdit dans un profil' AS test; INSERT INTO profil_groupe VALUES (1,1);
+SELECT '2 groupe normal' AS test; INSERT INTO profil_groupe VALUES (1,2);
+SELECT '3 valider sa propre demande' AS test; INSERT INTO demande_acces(reference,type_demande,id_concerne,id_profil_cible,id_demandeur,id_valideur,date_effet,cle_idempotence) VALUES ('DA-1','arrivee',3,1,1,1,'2027-01-05',UUID());
+SELECT '4 demande correcte' AS test; INSERT INTO demande_acces(reference,type_demande,id_concerne,id_profil_cible,id_demandeur,id_valideur,date_effet,cle_idempotence) VALUES ('DA-2','arrivee',3,1,1,2,'2027-01-05','k1');
+SELECT '5 rejouer la meme cle' AS test; INSERT INTO demande_acces(reference,type_demande,id_concerne,id_profil_cible,id_demandeur,date_effet,cle_idempotence) VALUES ('DA-3','arrivee',3,1,1,'2027-01-05','k1');
+INSERT INTO modele(fabricant,reference,type_materiel,duree_garantie_mois) VALUES ('Dell','Latitude 5450','portable',36);
+INSERT INTO equipement(code_court,num_serie,id_modele,date_achat,fin_garantie,prix_achat_ht) VALUES ('VG-7F3K-29QD','5CG4281QXT',1,'2025-03-14','2026-12-24',1290);
+SELECT '6 saut de statut commande vers attribue' AS test; UPDATE equipement SET statut='attribue' WHERE id_equip=1;
+SELECT '7 transitions autorisees' AS test; UPDATE equipement SET statut='en_stock' WHERE id_equip=1; UPDATE equipement SET statut='attribue' WHERE id_equip=1;
+INSERT INTO attribution(id_equip,id_user,date_debut) VALUES (1,3,'2027-01-05');
+SELECT '8 deuxieme attribution ouverte' AS test; INSERT INTO attribution(id_equip,id_user,date_debut) VALUES (1,2,'2027-01-06');
+SELECT '9 rebut sans certificat' AS test; INSERT INTO historique_statut(id_equip,nouveau_statut,par_user) VALUES (1,'rebut',2);
+INSERT INTO licence(logiciel,type_licence,mode_attribution,nb_postes_max) VALUES ('Sage','perpetuelle','par_poste',12);
+SELECT '10 licence sur poste ET personne' AS test; INSERT INTO affectation_licence(id_lic,id_equip,id_user,date_debut) VALUES (1,1,3,'2027-01-05');
+SELECT '11 licence sans cible' AS test; INSERT INTO affectation_licence(id_lic,date_debut) VALUES (1,'2027-01-05');
+INSERT INTO log_audit(acteur,action,entite_cible,hash_precedent,hash) VALUES ('sub-1','test','equipement',UNHEX(REPEAT('00',32)),UNHEX(REPEAT('11',32)));
+SELECT '12 modifier le journal' AS test; UPDATE log_audit SET action='x';
+SELECT '13 effacer le journal' AS test; DELETE FROM log_audit;
+SELECT '14 propre manager' AS test; UPDATE utilisateur SET id_manager=3 WHERE id_user=3;
+SELECT * FROM v_equipement_valeur; SELECT * FROM v_licence_utilisation;

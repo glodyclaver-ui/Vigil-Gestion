@@ -1,0 +1,35 @@
+graph MCD {
+  graph [rankdir=TB, nodesep=0.5, ranksep=0.55, fontname="DejaVu Sans", bgcolor="white", splines=spline, pad=0.2];
+  node [shape=plaintext, fontname="DejaVu Sans", fontsize=10];
+  edge [fontname="DejaVu Sans", fontsize=9, color="#475569", fontcolor="#0F172A"];
+  E [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3" COLOR="#94A3B8" BGCOLOR="#F1F5F9"><TR><TD BGCOLOR="#0F172A"><FONT COLOR="white"><B>EQUIPEMENT</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><U>id_equip</U><BR ALIGN="LEFT"/>uuid_qr · code_court<BR ALIGN="LEFT"/>num_serie · hostname<BR ALIGN="LEFT"/>statut · date_achat<BR ALIGN="LEFT"/>fin_garantie · prix_achat<BR ALIGN="LEFT"/>duree_amortissement<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+  U [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3" COLOR="#94A3B8" BGCOLOR="#F1F5F9"><TR><TD BGCOLOR="#0F172A"><FONT COLOR="white"><B>UTILISATEUR</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><U>id_user</U><BR ALIGN="LEFT"/>matricule · nom · prenom<BR ALIGN="LEFT"/>email · poste · statut_ad<BR ALIGN="LEFT"/>date_entree · date_sortie<BR ALIGN="LEFT"/>id_manager · sub_oidc<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+  node [shape=plaintext];
+  D [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3" COLOR="#94A3B8" BGCOLOR="#F1F5F9"><TR><TD BGCOLOR="#0F172A"><FONT COLOR="white"><B>DEPARTEMENT</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><U>id_dept</U><BR ALIGN="LEFT"/>nom · centre_cout · ou_ldap<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+  P [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3" COLOR="#B45309" BGCOLOR="#FEF3C7"><TR><TD BGCOLOR="#B45309"><FONT COLOR="white"><B>PROFIL_METIER</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><U>id_profil</U><BR ALIGN="LEFT"/>libelle_poste · pack_materiel<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+  G [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3" COLOR="#B45309" BGCOLOR="#FEF3C7"><TR><TD BGCOLOR="#B45309"><FONT COLOR="white"><B>GROUPE_ANNUAIRE</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><U>id_groupe</U><BR ALIGN="LEFT"/>dn · sensible · interdit<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+  DA [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3" COLOR="#B45309" BGCOLOR="#FEF3C7"><TR><TD BGCOLOR="#B45309"><FONT COLOR="white"><B>DEMANDE_ACCES</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><U>id_demande</U><BR ALIGN="LEFT"/>type · etat · date_effet<BR ALIGN="LEFT"/>demandeur · valideur<BR ALIGN="LEFT"/>cle_idempotence<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+  ET [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3" COLOR="#B45309" BGCOLOR="#FEF3C7"><TR><TD BGCOLOR="#B45309"><FONT COLOR="white"><B>ETAPE_AUTOMATISATION</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><U>id_etape</U><BR ALIGN="LEFT"/>action · statut · tentatives<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+  A [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3" COLOR="#94A3B8" BGCOLOR="#F1F5F9"><TR><TD BGCOLOR="#0F172A"><FONT COLOR="white"><B>ATTRIBUTION</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><U>id_attrib</U><BR ALIGN="LEFT"/>date_debut · date_fin<BR ALIGN="LEFT"/>etat_remise · bon_signe<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+  T [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3" COLOR="#94A3B8" BGCOLOR="#F1F5F9"><TR><TD BGCOLOR="#0F172A"><FONT COLOR="white"><B>TICKET</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><U>id_ticket</U><BR ALIGN="LEFT"/>titre · priorite · statut<BR ALIGN="LEFT"/>echeance_sla · technicien<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+  AL [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3" COLOR="#B45309" BGCOLOR="#FEF3C7"><TR><TD BGCOLOR="#B45309"><FONT COLOR="white"><B>AFFECTATION_LICENCE</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><U>id_affectation</U><BR ALIGN="LEFT"/>dates · équipement OU personne<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+  L [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3" COLOR="#94A3B8" BGCOLOR="#F1F5F9"><TR><TD BGCOLOR="#0F172A"><FONT COLOR="white"><B>LICENCE</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><U>id_lic</U><BR ALIGN="LEFT"/>logiciel · nb_postes_max<BR ALIGN="LEFT"/>cle_produit_chiffree<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+  M [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3" COLOR="#B45309" BGCOLOR="#FEF3C7"><TR><TD BGCOLOR="#B45309"><FONT COLOR="white"><B>MODELE</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><U>id_modele</U><BR ALIGN="LEFT"/>fabricant · garantie_mois<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+  C [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3" COLOR="#B45309" BGCOLOR="#FEF3C7"><TR><TD BGCOLOR="#B45309"><FONT COLOR="white"><B>COMMANDE</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><U>id_commande</U><BR ALIGN="LEFT"/>fournisseur · montant_ht<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+  H [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3" COLOR="#B45309" BGCOLOR="#FEF3C7"><TR><TD BGCOLOR="#B45309"><FONT COLOR="white"><B>HISTORIQUE_STATUT</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><U>id_histo</U><BR ALIGN="LEFT"/>ancien → nouveau · certificat<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+  ET -- DA [taillabel="1,1", headlabel="1,n", label=" compose "];
+  DA -- P [taillabel="0,1", headlabel="0,n", label=" cible "];
+  P -- G [taillabel="0,n", headlabel="0,n", label=" accorde "];
+  DA -- U [taillabel="1,1", headlabel="0,n", label=" concerne "];
+  D -- U [taillabel="0,n", headlabel="1,1", label=" emploie "];
+  U -- A [taillabel="0,n", headlabel="1,1", label=" bénéficiaire "];
+  A -- E [taillabel="1,1", headlabel="0,n", label=" porte sur "];
+  U -- T [taillabel="0,n", headlabel="1,1", label=" ouvre "];
+  T -- E [taillabel="0,1", headlabel="0,n", label=" concerne "];
+  U -- AL [taillabel="0,n", headlabel="0,1", label=" pour "];
+  AL -- E [taillabel="0,1", headlabel="0,n", label=" sur "];
+  AL -- L [taillabel="1,1", headlabel="0,n", label=" consomme "];
+  E -- M [taillabel="1,1", headlabel="0,n", label=" est un "];
+  E -- C [taillabel="0,1", headlabel="0,n", label=" vient de "];
+  E -- H [taillabel="0,n", headlabel="1,1", label=" retrace "];
+}

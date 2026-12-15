@@ -1,0 +1,283 @@
+# Vigil Gestion — un seul lancement pour tout : `make up`
+# (équivalent : sh scripts/init-env.sh && docker compose up -d --build)
+#
+# Réseaux :
+#   edge      → seul réseau qui publie un port (443, via Caddy)
+#   app       → services applicatifs, interne
+#   data      → bases de données, interne, sans accès Internet
+#   annuaire  → l'annuaire et SON connecteur seulement : l'application n'y a pas accès
+#   egress    → sortie (e-mails de la démo)
+#
+# Auteur : OLEKO DIOMBA Glodi-Placide, dit « Glody-Claver » — https://glodyclaver-ui.github.io/glodyclaver.github.io/
+
+name: vigil-gestion
+
+x-hardened: &hardened
+  restart: unless-stopped
+  read_only: true
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "3" }
+
+x-auth-image: &auth-image
+  build:
+    context: ./services/auth
+  image: vigil/auth:local
+
+x-gestion-image: &gestion-image
+  build:
+    context: ./services/gestion
+  image: vigil/gestion:local
+
+services:
+  # ---------------------------------------------------------------- point d'entrée
+  proxy:
+    image: caddy:2-alpine
+    <<: *hardened
+    cap_add: [NET_BIND_SERVICE]
+    ports:
+      - "127.0.0.1:${HTTPS_PORT:-8443}:443"
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:?lancez make up}
+      ADMIN_PATH: ${ADMIN_PATH:?lancez make up}
+      ADMIN_ALLOWED_CIDRS: ${ADMIN_ALLOWED_CIDRS:-private_ranges}
+    volumes:
+      - ./infra/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./infra/web:/srv/web:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    tmpfs: [/tmp]
+    depends_on:
+      auth: { condition: service_healthy }
+      gestion: { condition: service_healthy }
+    networks: [edge, app]
+
+  # ---------------------------------------------------------------- Vigil Sécurité (connexion, visage, droits)
+  migrate:
+    <<: [*hardened, *auth-image]
+    restart: "no"
+    command: ["python", "-m", "app.migrate"]
+    environment:
+      VIGIL_MODULES: securite,gestion
+      DATABASE_URL: postgresql+asyncpg://vigil_migrator:${DB_MIGRATOR_PASSWORD:?}@db:5432/${POSTGRES_DB:?}
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:?}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:?}
+      SEED_DEMO_ACCOUNTS: ${SEED_DEMO_ACCOUNTS:-}
+      SEED_DEMO_PASSWORD: ${SEED_DEMO_PASSWORD:-}
+    depends_on:
+      db: { condition: service_healthy }
+    networks: [data]
+
+  auth:
+    <<: [*hardened, *auth-image]
+    tmpfs: [/tmp]
+    environment:
+      APP_ENV: production
+      VIGIL_MODULES: securite,gestion
+      PUBLIC_ORIGIN: https://${APP_DOMAIN}:${HTTPS_PORT:-8443}
+      WEBAUTHN_RP_ID: ${APP_DOMAIN}
+      WEBAUTHN_RP_NAME: Vigil Gestion
+      DATABASE_URL: postgresql+asyncpg://vigil_runtime:${DB_RUNTIME_PASSWORD:?}@db:5432/${POSTGRES_DB}
+      REDIS_URL: redis://:${REDIS_PASSWORD:?}@redis:6379/0
+      SIGNING_KEY_PEM_B64: ${SIGNING_KEY_PEM_B64:?}
+      OTP_HMAC_KEY: ${OTP_HMAC_KEY:?}
+      REFRESH_PEPPER: ${REFRESH_PEPPER:?}
+      AUDIT_HMAC_KEY: ${AUDIT_HMAC_KEY:?}
+      INTERNAL_SERVICE_KEY: ${INTERNAL_SERVICE_KEY:?}
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      MAIL_FROM: ${MAIL_FROM:-no-reply@vigil.local}
+      CHECK_PWNED_PASSWORDS: ${CHECK_PWNED_PASSWORDS:-false}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/auth/health', timeout=2).status == 200 else 1)"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 15s
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    networks: [app, data, egress]
+
+  # ---------------------------------------------------------------- Vigil Gestion (Java / Spring Boot)
+  gestion-migrate:
+    <<: [*hardened, *gestion-image]
+    restart: "no"
+    tmpfs: [/tmp]
+    entrypoint: ["java", "-Dloader.main=fr.vigil.gestion.Migration", "-cp", "/app/app.jar", "org.springframework.boot.loader.launch.PropertiesLauncher"]
+    healthcheck: { disable: true }
+    environment:
+      MIGRATION_DATABASE_URL: jdbc:mysql://mysql:3306/vigil_gestion?sslMode=REQUIRED&allowPublicKeyRetrieval=false
+      MIGRATION_DATABASE_USER: gestion_owner
+      MIGRATION_DATABASE_PASSWORD: ${MYSQL_OWNER_PASSWORD:?}
+      DATABASE_APP_USER: gestion_app
+      FLYWAY_LOCATIONS: ${GESTION_FLYWAY_LOCATIONS:-classpath:db/migration,classpath:db/demo}
+    depends_on:
+      mysql: { condition: service_healthy }
+    networks: [data]
+
+  gestion:
+    <<: [*hardened, *gestion-image]
+    tmpfs: [/tmp]
+    environment:
+      DATABASE_URL: jdbc:mysql://mysql:3306/vigil_gestion?sslMode=REQUIRED
+      DATABASE_USER: gestion_app
+      DATABASE_PASSWORD: ${MYSQL_APP_PASSWORD:?}
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
+      AUTH_ISSUER: https://${APP_DOMAIN}:${HTTPS_PORT:-8443}
+      AUTH_INTERNAL_URL: http://auth:8000
+      PUBLIC_URL: https://${APP_DOMAIN}:${HTTPS_PORT:-8443}
+      AUDIT_HMAC_KEY: ${GESTION_AUDIT_HMAC_KEY:?}
+      LICENCE_KEY_B64: ${LICENCE_KEY_B64:?}
+      ACTIVATION_HMAC_KEY: ${ACTIVATION_HMAC_KEY:?}
+      CONNECTOR_PUBLIC_KEY_PEM_B64: ${CONNECTOR_PUBLIC_KEY_PEM_B64:?}
+      CONNECTOR_TOKEN: ${CONNECTOR_TOKEN:?}
+      INTERNAL_SERVICE_KEY: ${INTERNAL_SERVICE_KEY}
+      MAIL_DOMAIN: ${MAIL_DOMAIN:-vigil-demo.fr}
+      CLAMAV_HOST: ${CLAMAV_HOST:-}
+      PIECES_DIR: /data/pieces
+    volumes:
+      - pieces:/data/pieces
+    depends_on:
+      gestion-migrate: { condition: service_completed_successfully }
+      auth: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    networks: [app, data]
+
+  # ---------------------------------------------------------------- annuaire (démo) + connecteur
+  annuaire:
+    build:
+      context: ./services/annuaire-demo
+    image: vigil/annuaire-demo:local
+    restart: unless-stopped
+    hostname: dc1
+    domainname: vigil.local
+    security_opt: [no-new-privileges:true]
+    environment:
+      SAMBA_ADMIN_PASSWORD: ${SAMBA_ADMIN_PASSWORD:?}
+      SAMBA_SVC_PASSWORD: ${LDAP_BIND_PASSWORD:?}
+    volumes:
+      - annuaire_data:/var/lib/samba
+      - annuaire_etc:/etc/samba
+      - annuaire_ca:/ca
+    networks:
+      annuaire:
+        aliases: [dc1.vigil.local]
+
+  connecteur:
+    <<: *hardened
+    build:
+      context: ./services/connecteur
+    image: vigil/connecteur:local
+    environment:
+      GESTION_URL: http://gestion:8080
+      CONNECTOR_TOKEN: ${CONNECTOR_TOKEN}
+      CONNECTOR_PRIVATE_KEY_PEM_B64: ${CONNECTOR_PRIVATE_KEY_PEM_B64:?}
+      LDAP_URL: ldaps://dc1.vigil.local:636
+      LDAP_BIND_USER: svc-vigil@vigil.local
+      LDAP_BIND_PASSWORD: ${LDAP_BIND_PASSWORD}
+      LDAP_CA_FILE: /ca/annuaire-ca.pem
+      LDAP_BASE_OU: OU=Vigil,DC=vigil,DC=local
+      LDAP_UPN_SUFFIX: vigil.local
+    volumes:
+      - annuaire_ca:/ca:ro
+    depends_on:
+      annuaire: { condition: service_healthy }
+      gestion: { condition: service_healthy }
+    networks: [app, annuaire]
+
+  # Antivirus des pièces jointes (facultatif : `docker compose --profile antivirus up -d`, ~1 Go de signatures).
+  clamav:
+    image: clamav/clamav:stable
+    profiles: [antivirus]
+    restart: unless-stopped
+    networks: [app, egress]
+
+  # ---------------------------------------------------------------- données
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    security_opt: [no-new-privileges:true]
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256"
+      DB_MIGRATOR_PASSWORD: ${DB_MIGRATOR_PASSWORD}
+      DB_RUNTIME_PASSWORD: ${DB_RUNTIME_PASSWORD}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      - ./infra/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks: [data]
+
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    security_opt: [no-new-privileges:true]
+    # pas de journal binaire (instance unique) ; TLS imposé à toutes les connexions
+    command: ["--disable-log-bin", "--require-secure-transport=ON", "--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_ai_ci"]
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?}
+      MYSQL_DATABASE: vigil_gestion
+      MYSQL_OWNER_PASSWORD: ${MYSQL_OWNER_PASSWORD}
+      MYSQL_APP_PASSWORD: ${MYSQL_APP_PASSWORD}
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./infra/mysql/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+    networks: [data]
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    security_opt: [no-new-privileges:true]
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD}", "--appendonly", "yes"]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli --no-auth-warning -a \"$$REDIS_PASSWORD\" ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks: [data]
+
+  mailpit:
+    image: axllent/mailpit:latest   # à épingler par digest en production
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${MAILPIT_UI_PORT:-8025}:8025"
+    networks: [egress]
+
+networks:
+  edge: {}
+  app: { internal: true }
+  data: { internal: true }
+  annuaire: { internal: true }
+  egress: {}
+
+volumes:
+  db_data:
+  mysql_data:
+  redis_data:
+  caddy_data:
+  caddy_config:
+  pieces:
+  annuaire_data:
+  annuaire_etc:
+  annuaire_ca:

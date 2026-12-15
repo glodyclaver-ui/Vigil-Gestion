@@ -1,0 +1,22 @@
+# Vigil Gestion · parcours de bout en bout (Chromium, 5 personnes, vrai Samba AD) — 2026-12-15
+OK    HSTS 2 ans
+OK    CSP stricte (aucun script en ligne)
+OK    /gestion/interne/travail invisible depuis l'extérieur (404)
+OK    /gestion/actuator/health invisible depuis l'extérieur (404)
+OK    /auth/internal/offboard invisible depuis l'extérieur (404)
+OK    API fermée sans jeton (401)
+OK    le stagiaire n'apparaît pas dans « À propos »
+OK    rapprochement : compte orphelin de l'annuaire réel trouvé
+OK    clé produit révélée après code + visage
+OK    la RH ne peut pas valider sa propre demande
+OK    code d'activation généré (affiché une fois)
+OK    compte yanis.bernard3714 créé DÉSACTIVÉ dans l'annuaire
+OK    compte yanis.bernard3714 ACTIVÉ dans l'annuaire avec le mot de passe choisi
+OK    le salarié s'authentifie dans l'annuaire avec SON mot de passe
+OK    le HTML saisi dans un ticket est affiché comme du texte (pas d'injection)
+OK    une salariée ne liste pas les fiches RH
+OK    départ immédiat exécuté de bout en bout
+OK    Hugo désactivé et retiré de tous ses groupes dans l'annuaire
+OK    journaux Sécurité et Gestion intacts (chaînes HMAC vérifiées)
+
+19 vérification(s) réussie(s), 0 problème(s)

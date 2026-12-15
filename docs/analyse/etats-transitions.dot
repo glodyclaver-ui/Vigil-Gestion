@@ -1,0 +1,14 @@
+digraph S {
+  graph [rankdir=LR, nodesep=0.5, ranksep=0.7, fontname="DejaVu Sans", pad=0.2];
+  node [shape=box, style="rounded,filled", fillcolor="#F1F5F9", color="#94A3B8", fontname="DejaVu Sans", fontsize=11, margin="0.18,0.08"];
+  edge [fontname="DejaVu Sans", fontsize=9, color="#475569"];
+  init [shape=circle, width=0.2, label="", style=filled, fillcolor="#0F172A"];
+  fin [shape=doublecircle, width=0.15, label="", style=filled, fillcolor="#0F172A"];
+  CO [label="Commandé"]; ST [label="En stock"]; AT [label="Attribué"];
+  RE [label="En attente\nde restitution", fillcolor="#FEF3C7", color="#B45309"];
+  MA [label="En maintenance"]; PV [label="Perdu ou volé\n(compte machine bloqué)", fillcolor="#FEF3C7", color="#B45309"]; RB [label="Mis au rebut"];
+  init -> CO; CO -> ST [label="réception\n[série vérifiée]"]; ST -> AT [label="attribution\n[bon signé]"]; AT -> ST [label="restitution"];
+  AT -> RE [label="départ"]; RE -> ST [label="rendu, contrôlé"]; ST -> MA [label="contrôle"]; AT -> MA [label="panne"];
+  MA -> ST [label="réparé"]; MA -> AT [label="rendu à\nla personne"]; MA -> RB [label="[certificat\nd'effacement]"]; RB -> fin;
+  ST -> PV; AT -> PV [label="déclaration"]; RE -> PV; PV -> ST [label="retrouvé\n[contrôle]"];
+}

@@ -1,0 +1,62 @@
+# Vigil Gestion · configuration. Tous les secrets viennent de l'environnement (.env), jamais d'ici.
+server:
+  port: 8080
+  shutdown: graceful
+  error:
+    whitelabel.enabled: false
+    include-message: never
+    include-stacktrace: never
+  servlet.context-path: /
+
+spring:
+  application.name: vigil-gestion
+  main.banner-mode: off
+  datasource:
+    url: ${DATABASE_URL:jdbc:mysql://mysql:3306/vigil_gestion?sslMode=PREFERRED}
+    username: ${DATABASE_USER:gestion_app}
+    password: ${DATABASE_PASSWORD:}
+    hikari:
+      maximum-pool-size: 10
+      connection-init-sql: "SET time_zone = '+00:00'"
+  flyway:
+    enabled: ${FLYWAY_ENABLED:false}          # seul le conteneur de migration l'active (compte propriétaire)
+    locations: ${FLYWAY_LOCATIONS:classpath:db/migration}
+    placeholders:
+      app_user: ${DATABASE_APP_USER:gestion_app}
+  data.redis:
+    url: ${REDIS_URL:redis://redis:6379/2}
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+    default-property-inclusion: always
+    deserialization.fail-on-unknown-properties: true   # champ inconnu = requête refusée
+  mvc.problemdetails.enabled: false
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 11MB
+
+management:
+  endpoints.web.exposure.include: health
+  endpoints.web.base-path: /gestion/actuator
+  endpoint.health.show-details: never
+
+vigil:
+  auth:
+    issuer: ${AUTH_ISSUER:https://localhost:8443}
+    internal-url: ${AUTH_INTERNAL_URL:http://auth:8000}
+  audit-hmac-key: ${AUDIT_HMAC_KEY:}
+  licence-key-b64: ${LICENCE_KEY_B64:}               # AES-256 : chiffrement des clés produit
+  activation-hmac-key: ${ACTIVATION_HMAC_KEY:}
+  connector-public-key-b64: ${CONNECTOR_PUBLIC_KEY_PEM_B64:}   # coffre : seul le connecteur déchiffre
+  trusted-proxies: ${TRUSTED_PROXIES:172.16.0.0/12,10.0.0.0/8,192.168.0.0/16,127.0.0.1/32}
+  public-url: ${PUBLIC_URL:https://localhost:8443}
+  pieces-dir: ${PIECES_DIR:/data/pieces}
+  clamav-host: ${CLAMAV_HOST:}
+  connector-token: ${CONNECTOR_TOKEN:}
+  mail-domain: ${MAIL_DOMAIN:vigil-demo.fr}
+  internal-service-key: ${INTERNAL_SERVICE_KEY:}
+
+logging:
+  level:
+    root: INFO
+    org.springframework.security: WARN

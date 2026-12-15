@@ -1,0 +1,30 @@
+-- Droits du compte applicatif (moindre privilège), réappliqués après chaque migration.
+-- Le compte applicatif ne peut ni créer ni modifier de table ; le journal n'accepte que SELECT et INSERT.
+GRANT SELECT, INSERT, UPDATE, DELETE ON departement           TO '${app_user}'@'%';
+GRANT SELECT, INSERT, UPDATE, DELETE ON utilisateur           TO '${app_user}'@'%';
+GRANT SELECT, INSERT, UPDATE         ON groupe_annuaire       TO '${app_user}'@'%';
+GRANT SELECT, INSERT, UPDATE, DELETE ON profil_metier         TO '${app_user}'@'%';
+GRANT SELECT, INSERT, DELETE         ON profil_groupe         TO '${app_user}'@'%';
+GRANT SELECT, INSERT, UPDATE         ON demande_acces         TO '${app_user}'@'%';
+GRANT SELECT, INSERT, UPDATE         ON etape_automatisation  TO '${app_user}'@'%';
+GRANT SELECT, INSERT, UPDATE         ON modele                TO '${app_user}'@'%';
+GRANT SELECT, INSERT, UPDATE         ON commande              TO '${app_user}'@'%';
+GRANT SELECT, INSERT, UPDATE         ON equipement            TO '${app_user}'@'%';
+GRANT SELECT                         ON v_equipement_valeur   TO '${app_user}'@'%';
+GRANT SELECT, INSERT, UPDATE         ON attribution           TO '${app_user}'@'%';
+GRANT SELECT, INSERT                 ON historique_statut     TO '${app_user}'@'%';
+GRANT SELECT, INSERT, UPDATE         ON licence               TO '${app_user}'@'%';
+GRANT SELECT, INSERT, UPDATE         ON affectation_licence   TO '${app_user}'@'%';
+GRANT SELECT                         ON v_licence_utilisation TO '${app_user}'@'%';
+GRANT SELECT                         ON politique_sla         TO '${app_user}'@'%';
+GRANT SELECT, INSERT, UPDATE         ON ticket                TO '${app_user}'@'%';
+GRANT SELECT, INSERT                 ON ticket_commentaire    TO '${app_user}'@'%';
+GRANT SELECT, INSERT, UPDATE         ON piece_jointe          TO '${app_user}'@'%';
+GRANT SELECT, INSERT                 ON log_audit             TO '${app_user}'@'%';
+GRANT SELECT, INSERT, UPDATE, DELETE ON code_activation       TO '${app_user}'@'%';
+GRANT SELECT, INSERT, UPDATE         ON revue_acces           TO '${app_user}'@'%';
+GRANT SELECT, INSERT, UPDATE         ON revue_ligne           TO '${app_user}'@'%';
+GRANT SELECT, INSERT, UPDATE, DELETE ON groupe_detenu         TO '${app_user}'@'%';
+GRANT SELECT, INSERT, UPDATE         ON ecart_rapprochement   TO '${app_user}'@'%';
+GRANT SELECT                         ON groupe_interdit_ref   TO '${app_user}'@'%';
+GRANT SELECT, UPDATE                 ON journal_tete          TO '${app_user}'@'%';

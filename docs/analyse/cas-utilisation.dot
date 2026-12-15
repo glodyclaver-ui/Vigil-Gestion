@@ -1,0 +1,19 @@
+digraph CU {
+  graph [rankdir=LR, nodesep=0.18, ranksep=1.0, fontname="DejaVu Sans", pad=0.2];
+  node [fontname="DejaVu Sans", fontsize=10];
+  edge [color="#94A3B8", arrowhead=none];
+  subgraph cluster_sys { label="Vigil Gestion"; fontsize=12; color="#94A3B8"; style=rounded;
+    node [shape=ellipse, style=filled, fillcolor="#F1F5F9", color="#94A3B8"];
+    u1 [label="Lancer une arrivée"]; u2 [label="Changement de poste", fillcolor="#FEF3C7"]; u3 [label="Déclarer un départ\n(programmé ou immédiat)"];
+    u4 [label="Valider une demande", fillcolor="#FEF3C7"]; u5 [label="Remettre le code\nd'activation", fillcolor="#FEF3C7"]; u6 [label="Revue des accès", fillcolor="#FEF3C7"];
+    u7 [label="Consulter son matériel"]; u8 [label="Scanner un QR code"]; u9 [label="Ouvrir un ticket"];
+    u10 [label="Ajouter un équipement"]; u11 [label="Attribuer / récupérer"]; u12 [label="Traiter un ticket"]; u13 [label="Approuver un accès\nsensible", fillcolor="#FEF3C7"];
+    u14 [label="Profils métier, SLA, rôles"]; u15 [label="Consulter et vérifier\nle journal", fillcolor="#FEF3C7"]; u16 [label="Amortissement\net coûts", fillcolor="#FEF3C7"];
+  }
+  node [shape=box, style="rounded,filled", fillcolor="white", color="#0F172A"];
+  RH; Manager [fillcolor="#FEF3C7"]; "Employé"; "Technicien IT"; Admin; Auditeur [fillcolor="#FEF3C7"]; Finance [fillcolor="#FEF3C7"];
+  node [shape=box, style="rounded,filled", fillcolor="#DBEAFE", color="#1D4ED8"];
+  AD [label="Annuaire\n(Samba AD, LDAPS)"]; MAIL [label="Serveur mail"]; SSO [label="Vigil Sécurité\n(connexion)"];
+  RH -> {u1 u2 u3}; Manager -> {u4 u5 u6}; "Employé" -> {u7 u8 u9}; "Technicien IT" -> {u10 u11 u12 u13}; Admin -> u14; Auditeur -> u15; Finance -> u16;
+  edge [style=dashed, color="#1D4ED8"]; {u1 u2 u3} -> AD; u4 -> MAIL; u8 -> SSO;
+}

@@ -1,0 +1,6 @@
+.env
+.env.bak
+vigil-ca.crt
+services/gestion/target/
+__pycache__/
+.pytest_cache/

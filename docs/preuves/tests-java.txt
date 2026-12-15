@@ -1,0 +1,4 @@
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 21.39 s -- in fr.vigil.gestion.AccesTest
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.441 s -- in fr.vigil.gestion.LicencesTicketsTest
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.384 s -- in fr.vigil.gestion.ParcTest
+Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.705 s -- in fr.vigil.gestion.SecuriteTest

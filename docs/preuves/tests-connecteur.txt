@@ -1,0 +1,2 @@
+21 passed, 2 skipped, 2 warnings in 2.07s
+Les 2 tests contre le vrai annuaire (test_annuaire_reel.py) passent avec LDAP_TEST_URL défini : 2 passed (vérifié contre Samba AD).
